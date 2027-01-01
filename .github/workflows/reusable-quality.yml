@@ -1,0 +1,97 @@
+name: Reusable / Quality
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup mise
+        uses: jdx/mise-action@v5.6.2
+
+      - name: Get pnpm store directory
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check Formatting
+        run: pnpm run format:check
+
+      - name: Lint
+        run: pnpm run lint:check
+
+      - name: Type Check
+        run: pnpm run types:check
+
+      - name: Check Unused Files and Dependencies
+        run: pnpm run unused:check
+
+      # rhysd/actionlint は action.yml を提供しないため、公式 Docker イメージを使う。
+      - name: Lint GitHub Actions Workflows
+        uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+        with:
+          args: -color
+
+      - name: Lint Shell Scripts
+        run: git ls-files '*.sh' .vite-hooks | xargs shellcheck
+
+      - name: Lint Markdown Links
+        run: pnpm run lint:docs
+
+      - name: Run Unit Tests
+        run: pnpm run test:unit
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Check Deployment
+        run: pnpm run deploy:check
+        env:
+          CF_SEND_TELEMETRY: "false"
+
+      - name: Install Playwright Browser
+        run: pnpm run playwright:install
+
+      - name: Run E2E Tests
+        run: pnpm run test:e2e
+
+      - name: Upload E2E failure report
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: e2e-failure-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # delivery が、検証したビルドをそのまま配信する。
+      - name: Upload build
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: dist
+          path: dist/
+          # .well-known などが落ちないようにする。
+          include-hidden-files: true
+          retention-days: 3

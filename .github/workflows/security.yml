@@ -1,0 +1,26 @@
+name: security
+
+# 直接の依存は Renovate が修正 PR を作る。間接の依存に残る脆弱性は、この実行の失敗で気づく。
+on:
+  schedule:
+    - cron: "17 18 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup mise
+        uses: jdx/mise-action@v5.6.2
+
+      # 公開するのはビルド済みの静的ファイルだけなので、深刻度の高いものに絞る。
+      - name: Audit dependencies
+        run: pnpm audit --audit-level high

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://www.schemastore.org/package.json",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "fix": "pnpm lint:fix && pnpm format",
+    "prepare": "vp config --no-agent && astro sync",
+    "verify": "pnpm format:check && pnpm check:hooks && pnpm build && pnpm deploy:check && pnpm test:e2e",
+    "check:hooks": "astro sync && pnpm run --parallel --no-bail '/^(lint:check|types:check|unused:check|test:unit|lint:docs)$/'",
+    "format": "vp fmt",
+    "format:check": "vp fmt --check",
+    "lint:check": "vp lint --type-aware",
+    "lint:fix": "vp lint --fix",
+    "types:check": "tsc -p tsconfig.astro.json --runExternalCode",
+    "unused:check": "knip",
+    "test:unit": "vp test",
+    "lint:docs": "node scripts/lint-docs.ts",
+    "test:e2e": "playwright test",
+    "deploy:check": "cf deploy ./dist --dry-run",
+    "playwright:install": "playwright install --with-deps chromium"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.11",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/ts-content-mapper": "^0.2.1",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "cf": "1.4.0",
+    "jsdom": "^31.3.0",
+    "knip": "^6.59.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite-plus": "1.12.0"
+  }
+}
