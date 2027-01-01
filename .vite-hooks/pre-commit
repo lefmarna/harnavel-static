@@ -17,12 +17,12 @@ if [ -n "$staged_files" ]; then
   if ! git diff --cached --quiet --diff-filter=DT; then
     set -- --allow-empty
   fi
-elif ! git rev-parse --verify -q MERGE_HEAD >/dev/null && ! git diff --cached --quiet --diff-filter=D; then
-  set -- --allow-empty --diff-filter=D
+  vp staged --relative --concurrent false --continue-on-error "$@" || exit
 else
-  pnpm check:hooks
-  exit
+  pnpm check:hooks || exit
 fi
 
-# 未ステージの変更を残すと、コミットに入れ忘れた修正のおかげで検査が通ってしまう。
-vp staged --relative --concurrent false --continue-on-error --hide-unstaged "$@"
+# --hide-unstaged で隠してから検査すると、git rm --cached で手元に残したファイルの編集が消える。
+if git status --porcelain | grep -q '^.[^ ]'; then
+  echo "コミットに入らない変更が残っています。検査の結果は、その変更に影響されている可能性があります。" >&2
+fi
