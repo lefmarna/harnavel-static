@@ -1,0 +1,7 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  "include": ["files", "dependencies", "unlisted"],
+  // コマンドやフックから直接起動する。
+  "entry": ["scripts/*.ts", "scripts/hooks/*.mjs"],
+  "project": ["src/**/*.{astro,css,ts,tsx}", "e2e/**/*.ts", "scripts/**/*.{ts,mjs}"],
+}

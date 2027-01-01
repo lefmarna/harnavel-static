@@ -1,0 +1,10 @@
+{
+  // Oxlint の型を使うルールは contentMappers のある tsconfig.json を読めずに止まるため、.astro の型検査だけをここに分ける。
+  "extends": "./tsconfig.json",
+  "contentMappers": [
+    {
+      "package": "@astrojs/ts-content-mapper",
+      "extensions": [".astro"]
+    }
+  ]
+}

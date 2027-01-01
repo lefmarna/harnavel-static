@@ -1,0 +1,24 @@
+{
+  "syncedCommit": "f3e0d571724a016b29b48428d7afe8395e95d447",
+  "identical": [".agents/hooks.json", ".github/SECURITY.md", "LICENSE", "scripts/lint-docs.ts"],
+  "adapted": [
+    ".claude/settings.json",
+    ".codex/config.toml",
+    ".editorconfig",
+    ".gitattributes",
+    ".github/workflows/delivery.yml",
+    ".github/workflows/quality.yml",
+    ".github/workflows/reusable-quality.yml",
+    ".vite-hooks/pre-commit",
+    "docs/adr/README.md",
+    "docs/testing-as-spec.md",
+    "knip.jsonc",
+    "mise.toml",
+    "pnpm-workspace.yaml",
+    "renovate.json",
+    "scripts/hooks/stop-verify.mjs",
+    "scripts/hooks/stop-verify.test.ts",
+    "tsconfig.json",
+    "vite.config.ts"
+  ]
+}

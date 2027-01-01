@@ -1,0 +1,8 @@
+[features]
+hooks = true
+
+[[hooks.Stop]]
+
+[[hooks.Stop.hooks]]
+type = "command"
+command = 'mise exec -- node "$(git rev-parse --show-toplevel)/scripts/hooks/stop-verify.mjs"'

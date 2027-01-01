@@ -1,0 +1,55 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Asia/Tokyo",
+  "schedule": ["* * 1-2 * *"],
+  "updateNotScheduled": false,
+  "minimumReleaseAge": "14 days",
+  "internalChecksFilter": "strict",
+  "platformAutomerge": false,
+  "assignees": ["lefmarna"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "dependencyDashboardApproval": true
+  },
+  "packageRules": [
+    {
+      "matchManagers": ["npm"],
+      "rangeStrategy": "update-lockfile"
+    },
+    {
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "matchCurrentVersion": "!/^v?0\\./",
+      "groupName": "non-major dependencies",
+      "automerge": true
+    },
+    {
+      "matchManagers": ["npm"],
+      "matchCurrentValue": "!/^\\^/",
+      "groupName": "pinned dependencies",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchCurrentVersion": "/^v?0\\./",
+      "groupName": "0.x dependencies",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "vp は自身と同じリリースの core でないと起動しないため、Vite の差し替え先と vite-plus を major も分けずに同じ PR で上げる。どちらかが承認待ちなら PR ごと待つ。",
+      "matchPackageNames": ["vite-plus", "@voidzero-dev/vite-plus-core"],
+      "groupName": "vite-plus",
+      "separateMajorMinor": false
+    },
+    {
+      "description": "ワークフローはテンプレートと共有するため、Actions はテンプレートで上げ、各サイトは取り込みで受け取る。",
+      "matchManagers": ["github-actions"],
+      "matchRepositories": ["!lefmarna/harnavel-static"],
+      "enabled": false
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+allowBuilds:
+  esbuild: false
+  sharp: false
+  workerd: false
+
+overrides:
+  # Vite の二重導入でプラグインの型が分裂しないよう、Vite+ のインスタンスに揃える。
+  # vp は自身と同じリリースの core でないと起動しないため、vite-plus と同じリリースの版に固定する。
+  # Renovate は overrides の解決済みの版を追えず、範囲指定では vite-plus の更新に core が追従しない。
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.5000
