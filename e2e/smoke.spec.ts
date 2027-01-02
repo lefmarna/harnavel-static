@@ -23,3 +23,13 @@ test("存在しない URL は、404 のステータスと専用のページを�
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "ページが見つかりません" })).toBeVisible();
 });
+
+test("Cloudflare が差し込むアクセス計測を、CSP が止めない", async ({ page }) => {
+  const url = "https://static.cloudflareinsights.com/beacon.min.js";
+  // 検査のアクセスを計測に送らない。CSP はこの差し替えより先に働く。
+  await page.route(url, (route) => route.fulfill({ body: "" }));
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  // 計測のスクリプトは、本番でだけ Cloudflare が HTML に差し込む。
+  await expect(page.addScriptTag({ url })).resolves.toBeTruthy();
+});
