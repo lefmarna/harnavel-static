@@ -11,7 +11,15 @@ export default defineConfig({
   integrations: [react(), sitemap()],
   security: {
     // スクリプトとスタイルのハッシュを各ページの meta に書き出す。残りの制限は public/_headers が持つ。
-    csp: true,
+    csp: {
+      scriptDirective: {
+        resources: [
+          "'self'",
+          // コードには現れない。Cloudflare Web Analytics が本番の HTML に差し込む。
+          "https://static.cloudflareinsights.com",
+        ],
+      },
+    },
   },
   markdown: {
     // 既定の Shiki はインラインスタイルを使い、CSP で表示が崩れる。
